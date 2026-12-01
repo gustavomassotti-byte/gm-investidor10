@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 concurrency:
@@ -20,16 +20,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Importar os oito estudos GM autorizados de novembro 2026
-        run: |
-          python3 scripts/publicar_aprovados_20261130.py
-          if ! git diff --quiet -- documentos/ || [ -n "$(git ls-files --others --exclude-standard -- documentos/)" ]; then
-            git config user.name "gm-research-publisher[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- documentos/editorial documentos/renda-fixa
-            git commit -m "Publicar oito relatórios GM Research aprovados em 30-11-2026"
-            git push origin HEAD:main
-          fi
       - name: Instalar renderizador de capas de PDF
         run: |
           python3 -m venv /tmp/gm-covers-venv

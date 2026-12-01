@@ -19,6 +19,14 @@ const shortDate=x=>{const m=x.reference_month||filenameMonth(x);return m?'Ediç�
 const publication=x=>x.published_at?'Publicado '+datestr(x.published_at):'Publicação histórica';
 const score=x=>(filenameMonth(x)||'0000-00')+(x.published_at||'0000-00')+x.name;
 const topicTitle={
+ 'GM_Research_O_Futuro_do_CDI_Novembro_2026.pdf':'O Futuro do CDI — A Vantagem de 30 Anos Sob Teste',
+ 'GM_Corporate_Quanto_da_sua_margem_voce_realmente_controla_27Nov2026.pdf':'GM Corporate — Quanto da Sua Margem Você Realmente Controla?',
+ 'GM_Cambio_e_Fluxos_01_Quem_Move_o_Dolar_2026-11-27.pdf':'GM Câmbio & Fluxos 01 — Quem Move o Dólar?',
+ 'GM_Cambio_e_Fluxos_Apresentacao_da_Serie_2026-11-28.pdf':'GM Câmbio & Fluxos — Apresentação da Série',
+ 'GM_Research_A_Proxima_Lideranca_Rotacao_Setorial_2026-11-21.pdf':'A Próxima Liderança — IA e Rotação Setorial',
+ 'GM_Research_A_Vida_Muda_A_Carteira_Tambem_2026-11-21.pdf':'A Vida Muda. A Carteira Também?',
+ 'O_Dolar_Esta_Caro.pdf':'O Dólar Está Caro? — Mercados & Estratégia',
+ 'GM_Research_Dolar_Diesel_Margem_Transportadoras_Tijucas_Nov2026.pdf':'GM Corporate — Dólar, Diesel e Margem',
  'GM_Research_Especial_Bitcoin_2026-11-19_CAPA_NOVA.pdf':'Bitcoin — O Ciclo Mudou?',
  'GM_Depois_das_Urnas_Bolsa_Dolar_Juros_Inflacao.pdf':'Depois das Urnas: Bolsa, Dólar, Juros e Inflação',
  'GM_Dividendos_Novembro2026_Padrao_Outubro_REV3.pdf':'Carteira de Dividendos — Novembro 2026',
@@ -61,6 +69,15 @@ const topicTitle={
  'Analista_Curioso_Divida_1624.pdf':'A Dívida de 1624'
 };
 const blurbs=[
+ [/O_Futuro_do_CDI/i,'O que a história do CDI ensina sobre diversificação, risco fiscal e poder de compra de 2027 em diante.'],
+ [/GM_Corporate_Quanto_da_sua_margem/i,'Como a volatilidade do petróleo, do dólar e das commodities afeta o resultado das empresas.'],
+ [/GM_Cambio_e_Fluxos_01_/i,'Fluxos, participantes e forças que movem o dólar e afetam o patrimônio.'],
+ [/GM_Cambio_e_Fluxos_Apresentacao/i,'Conheça os temas, o formato e a abordagem da série GM Câmbio & Fluxos.'],
+ [/A_Proxima_Lideranca_Rotacao/i,'IA, rotação setorial e mudanças no preço da proteção financeira.'],
+ [/A_Vida_Muda_A_Carteira/i,'Moradia, família e estratégias de patrimônio nas diferentes fases da vida.'],
+ [/^O_Dolar_Esta_Caro/i,'PTAX, tendências do real, risco fiscal e cenários de câmbio para 2027.'],
+ [/Dolar_Diesel_Margem_Transportadoras/i,'Apresentação executiva sobre diesel, câmbio e proteção de margens no transporte.'],
+
  [/Depois_das_Urnas/i,'Como eleições e política econômica podem mudar as perspectivas para bolsa, dólar, juros e inflação.'],
  [/^GM_Dividendos_Novembro/i,'A seleção de dividendos da GM Research para novembro, com estratégias e acompanhamento de carteira.'],
  [/Dossie_NVIDIA/i,'Fundamentos, valuation, riscos e perspectivas da NVIDIA em um estudo de companhia.'],
@@ -95,7 +112,7 @@ function section(x){
   if(indexTopics.test(x.name))return 'cenarios';
   return 'dossies';
  }
- if(x.category==='editorial')return timeless.test(x.name)||/A_Cabeca_do_Investidor|O_Preco_da_Fragilidade/.test(x.name)?'editorial':'cenarios';
+ if(x.category==='editorial')return /^(GM_Corporate_|GM_Research_Dolar_Diesel_Margem_|GM_Research_A_Vida_Muda)/i.test(x.name)||timeless.test(x.name)||/A_Cabeca_do_Investidor|O_Preco_da_Fragilidade/.test(x.name)?'editorial':'cenarios';
  return 'arquivo';
 }
 const isForeign=x=>/(MSFT34|AMZO34|GOGL34|M1TA34|EXXO34|AURA33|BLAK34|MUTC34|TSMC34|XPBR31|BERK34|INBR34|AVGO34|AAPL34|TSLA34|NVDC34|MELI34|NIKE34|_NKE_|_XOM_|_MELI_)/i.test(x.name)||/^(Alphabet_|Amazon_|Meta_|Microsoft_|MercadoLibre_|Nike_|TSMC_)/i.test(x.name);
@@ -113,8 +130,8 @@ const subType=x=>{
   return 'outros';
  }
  if(section(x)==='editorial'){
-  if(/CAB[EÇ]A|CURIOSIDADE|LOGICA|FRAGILIDADE/i.test(name))return 'comportamento';
-  if(/RISCO|HEDGE|DERIVATIV|LONG.?SHORT/i.test(name))return 'estrategia';
+  if(/CAB[EÇ]A|CURIOSIDADE|LOGICA|FRAGILIDADE|A_VIDA_MUDA/i.test(name))return 'comportamento';
+  if(/RISCO|HEDGE|DERIVATIV|LONG.?SHORT|CORPORATE|DOLAR_DIESEL_MARGEM/i.test(name))return 'estrategia';
   return 'fundamentos';
  }
  if(section(x)==='cenarios'){

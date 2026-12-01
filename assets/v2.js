@@ -535,7 +535,7 @@ function renderInicio(){
   'Especial_Dolar_2026',
   'Depois_das_Urnas',
   'Derivativos_Edicao_Tecnica_Visual',
-  'GM_Dividendos_Novembro',
+  'Carteira_Dividendos_Dezembro2026_FINAL',
   'Ibovespa_3T26_O_Teste_do_Caixa',
   'Observatorio_de_Gestoras',
   'Dossie_NVIDIA',
@@ -547,7 +547,7 @@ function renderInicio(){
  return '<section class="hero"><div class="page-width hero-inner"><div><div class="eyebrow light">GM RESEARCH · ACERVO DE ANÁLISE</div>'
   +'<h1>Conhecimento para <em>decisões melhores.</em></h1>'
   +'<p>Um acervo de análises, estratégias e perspectivas para quem investe com método. Pesquise por empresa, explore uma coleção ou acompanhe os estudos mais recentes.</p>'
-  +'<div class="action-group"><a class="primary-button" href="'+navURL('dossies')+'" data-go="dossies">Explorar dossiês ↗</a><a class="ghost-button" href="'+navURL('editorial')+'" data-go="editorial">Conhecer a GM Editorial</a></div></div>'
+  +'<div class="action-group"><a class="primary-button" href="'+navURL('carteiras')+'" data-go="carteiras">Carteiras · Dezembro 2026 ↗</a><a class="ghost-button" href="'+navURL('dossies')+'" data-go="dossies">Explorar dossiês</a></div></div>'
   +'<div class="hero-art" aria-hidden="true"><div class="hero-panel"></div>'+heroDocs.map((x,i)=>'<img class="cover-'+['one','two','three'][i]+'" src="'+esc(coverSrc(x))+'" alt="">').join('')+'<div class="hero-caption">Pesquisa · Perspectivas · Estratégia</div></div></div></section>'
   +'<div class="page-width"><div class="quick-stats"><div class="quick-stat"><strong>'+DATA.length+'</strong><span>publicações<br>preservadas</span></div>'
   +'<div class="quick-stat"><strong>'+cnt.dossies+'</strong><span>dossiês e<br>ativos</span></div>'

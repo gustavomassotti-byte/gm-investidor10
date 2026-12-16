@@ -45,6 +45,10 @@ jobs:
             if [ -d "$BASE/03_ANALISES_FIIS" ]; then cp -a "$BASE/03_ANALISES_FIIS/." _site/documentos/fiis/; fi
           fi
 
+          # ZIPs de lotes/ entram ANTES dos arquivos soltos: o solto corrigido
+          # sempre vence a copia antiga de mesmo nome dentro de ZIP (13 casos).
+          python3 scripts/importar_lotes.py
+
           # Arquivos enviados manualmente no GitHub têm prioridade sobre o acervo legado.
           if [ -d documentos/carteiras ]; then find documentos/carteiras -maxdepth 1 -type f -iname '*.pdf' -exec cp -f {} _site/documentos/carteiras/ \;; fi
           if [ -d documentos/acoes ]; then find documentos/acoes -maxdepth 1 -type f -iname '*.pdf' -exec cp -f {} _site/documentos/acoes/ \;; fi
@@ -55,8 +59,32 @@ jobs:
           if [ -d documentos/editorial ]; then find documentos/editorial -maxdepth 1 -type f -iname '*.pdf' -exec cp -f {} _site/documentos/editorial/ \;; fi
           if [ -d documentos/analista-curioso ]; then find documentos/analista-curioso -maxdepth 1 -type f -iname '*.pdf' -exec cp -f {} _site/documentos/analista-curioso/ \;; fi
 
-          # ZIPs enviados a lotes/ entram na mesma publicacao, sem mudar o acervo legado.
-          python3 scripts/importar_lotes.py
+          # Retirar do catalogo (nao apaga do repo/ZIPs): 22 dos ZIPs + Brava + duplicata do dolar + Oracle.
+          rm -f "_site/documentos/acoes/Copel_CPLE3_Analise_BuyHold_Setembro2026.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Dossie_Completo_Nike_NKE_Ago2026.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Memorando_Operacional_NKE_Put40_Dez2026.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Graficos_que_Provam_VALE3_Estudo_Visual_3T26.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Dossie_Completo_PRIO3_2026-08-25.pdf"
+          rm -f "_site/documentos/acoes/Alphabet_GOGL34_Dossie_GM_Outubro_2026_FINAL.pdf"
+          rm -f "_site/documentos/acoes/Amazon_AMZO34_Dossie_GM_Outubro_2026_FINAL.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Dossie_Completo_BBAS3_2026-08-26.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Dossie_Completo_PETR4_Ago2026.pdf"
+          rm -f "_site/documentos/acoes/Itausa_ITSA4_Dossie_GM_Outubro_2026_FINAL.pdf"
+          rm -f "_site/documentos/acoes/Meta_M1TA34_Dossie_GM_Outubro_2026_FINAL.pdf"
+          rm -f "_site/documentos/acoes/TSMC_TSMC34_Dossie_GM_Outubro_2026_FINAL.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_Dossie_Completo_TRXF11_2026-08-25.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_GARE11_Dossie_Completo_Setembro2026.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_HGLG11_Dossie_Completo_Setembro2026.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_PVBI11_Dossie_Completo_Setembro2026.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_VISC11_Dossie_Completo_Setembro2026.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_XPLG11_Dossie_Completo_Setembro2026.pdf"
+          rm -f "_site/documentos/fiis/GM_Research_XPML11_Dossie_Completo_Setembro2026.pdf"
+          rm -f "_site/documentos/carteiras/GM_FIIs_Carteira_Junho2026_CLIENTE_FINAL.pdf"
+          rm -f "_site/documentos/editorial/GM_Research_Patrimonio_2027.pdf"
+          rm -f "_site/documentos/editorial/GM_Research_Custo_Brasil_2026-11-19_APROVADO.pdf"
+          rm -f "_site/documentos/acoes/GM_Research_Dossie_Brava_Energia_BRAV3_Novembro_2026.pdf"
+          rm -f "_site/documentos/editorial/O_Dolar_Esta_Caro.pdf"
+          rm -f "_site/documentos/acoes/Oracle_151226_Revisado.pdf"
 
           python3 - <<'PY'
           import os,json,subprocess
@@ -109,6 +137,13 @@ jobs:
               return None
           def display_name(filename,cat):
               stem=os.path.splitext(filename)[0]
+              ROTULOS={
+                'GM_A_Cabeca_do_Investidor.pdf':'A Cabeca do Investidor (edicao texto)',
+                'GM_A_Cabeca_do_Investidor_Edicao_Visual.pdf':'A Cabeca do Investidor (edicao visual)',
+              }
+              if filename in ROTULOS: return ROTULOS[filename]
+              if cat=='carteiras' and ('Setembro2026' in filename or 'REV3' in filename):
+                  return stem.replace('_',' ')+' (historico)'
               if cat in ('acoes','fiis'):
                   up=stem.upper()
                   for ticker,label in LABELS.items():

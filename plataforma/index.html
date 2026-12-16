@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GM Research | Plataforma de ferramentas</title>
+<style>
+:root{color-scheme:light;--navy:#112d41;--ink:#173747;--muted:#4c6067;--cream:#f4efe3;--paper:#fffbf2;--gold:#b49155;--line:#ddd3c0}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 system-ui,sans-serif}a{color:#175970}header{background:var(--navy);color:#f1d49d}header div{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 24px Georgia}.wrap{max-width:1180px;margin:auto;padding:15px 22px}.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:22px;padding-top:22px}nav a{display:block;text-decoration:none;color:var(--ink);padding:8px 11px;border-radius:7px;font-size:14px}nav a[aria-current]{background:#e9ddc4;font-weight:750}h1,h2{font-family:Georgia;line-height:1.12}h1{font-size:clamp(29px,6vw,47px);margin:4px 0 13px}h2{font-size:23px;margin:0 0 8px}p{margin:0 0 10px}.hero{background:var(--navy);color:#fffaf0;border-radius:12px;padding:20px}.hero p{color:#dbe6e9}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.07em;color:#755925}.hero .eyebrow{color:#efd299}.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:15px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:9px;margin:11px 0}.metric,.next{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:10px 12px}.metric b{display:block;font-size:22px}.next{display:block;text-decoration:none;font-weight:700}.next span{display:block;font-size:13px;font-weight:400;color:var(--muted)}small,.note{color:var(--muted);font-size:13px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}label{display:block;font-size:13px;font-weight:700}input,select,button,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #b7ad9e;border-radius:5px;padding:6px 8px}input[type=number]{width:110px}button{cursor:pointer;background:#e9ddc4;font-weight:650}input,select{display:block}textarea{width:100%;min-height:90px}.chart{display:block;width:100%;height:auto}footer{font-size:12px;color:var(--muted);padding:18px 0}a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}@media(max-width:780px){.wrap{padding-inline:12px}.layout{display:block}nav{display:flex;overflow:auto;white-space:nowrap;margin-bottom:12px}header div{font-size:19px}}
+</style></head><body>
+<header><div class="wrap"><span>GM RESEARCH</span><small style="color:#f1d49d">Plataforma de ferramentas</small></div></header>
+<div class="wrap layout"><nav id="nav" aria-label="Disciplinas"></nav><main><div id="view"></div><footer>Edição de teste · Fontes e premissas em cada estudo</footer></main></div>
+<script>
+'use strict';
+/* Código recuperado dos laboratórios GM.
+The MIT License (MIT)
+
+Copyright (c) 2016 Anand Aravindan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+The MIT License (MIT)
+
+Copyright (c) 2014 Stefano Paggi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+function sma(a,n){let sum=0;return a.map((x,i)=>{sum+=x;if(i>=n)sum-=a[i-n];return i>=n-1?sum/n:null})}
+function cdf(X){var T=1/(1+.2316419*Math.abs(X));var D=.3989423*Math.exp(-X*X/2);var Prob=D*T*(.3193815+T*(-.3565638+T*(1.781478+T*(-1.821256+T*1.330274))));if(X>0)Prob=1-Prob;return Prob;}
+function pdf(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)}
+// GM: BSM com dividend yield contínuo, sem arredondamento intermediário, theta sem truncamento artificial.
+function bsm(S,K,r,q,v,T,type){if(!(S>0&&K>0&&v>0&&T>0)||![S,K,r,q,v,T].every(Number.isFinite))return null;let a=(Math.log(S/K)+(r-q+v*v/2)*T)/(v*Math.sqrt(T)),b=a-v*Math.sqrt(T),dq=Math.exp(-q*T),dr=Math.exp(-r*T),call=type==='call',price=call?S*dq*cdf(a)-K*dr*cdf(b):K*dr*cdf(-b)-S*dq*cdf(-a),delta=dq*(call?cdf(a):cdf(a)-1),gamma=dq*pdf(a)/(S*v*Math.sqrt(T)),vega=S*dq*pdf(a)*Math.sqrt(T)/100,theta=(-S*dq*pdf(a)*v/(2*Math.sqrt(T))+(call?q*S*dq*cdf(a)-r*K*dr*cdf(b):r*K*dr*cdf(-b)-q*S*dq*cdf(-a)))/365;return {price,delta,gamma,vega,theta}}
+
+const marketData = [["2026-09-08",5.0836],["2026-09-09",5.1021],["2026-09-10",5.0983],["2026-09-11",5.1009],["2026-09-14",5.1516],["2026-09-15",5.1498],["2026-09-16",5.1424],["2026-09-17",5.1528],["2026-09-18",5.1596],["2026-09-21",5.1107],["2026-09-22",5.1111],["2026-09-23",5.1483],["2026-09-24",5.1953],["2026-09-25",5.1921],["2026-09-28",5.2198],["2026-09-29",5.2323],["2026-09-30",5.1818],["2026-10-01",5.2329],["2026-10-02",5.2222],["2026-10-05",4.9879],["2026-10-06",4.9739],["2026-10-07",4.9983],["2026-10-08",5.0067],["2026-10-09",4.979],["2026-10-13",4.9965],["2026-10-14",5.0378],["2026-10-15",5.0499],["2026-10-16",5.0864],["2026-10-19",5.0574],["2026-10-20",5.0082],["2026-10-21",5.0303],["2026-10-22",5.043],["2026-10-23",5.041],["2026-10-26",5.4415],["2026-10-27",5.3354],["2026-10-28",5.3775],["2026-10-29",5.3945],["2026-10-30",5.4252],["2026-11-02",5.4373],["2026-11-03",5.4995],["2026-11-04",5.47],["2026-11-05",5.4767],["2026-11-06",5.4895],["2026-11-09",5.5171],["2026-11-10",5.5966],["2026-11-12",5.6307],["2026-11-13",5.6449],["2026-11-16",5.7698],["2026-11-17",5.7883],["2026-11-18",5.8253],["2026-11-19",5.9098],["2026-11-20",5.9488],["2026-11-23",5.9847],["2026-11-24",5.8964],["2026-11-25",5.8265],["2026-11-27",5.5338],["2026-11-30",5.5675],["2026-12-01",5.5697],["2026-12-02",5.5865],["2026-12-03",5.6163],["2026-12-04",5.6746],["2026-12-07",5.6587],["2026-12-08",5.753],["2026-12-09",5.6887],["2026-12-10",5.7443],["2026-12-11",5.7299]];
+const focus = {date:'2026-12-11', year:2027, previous:[5.32,13,.71,5.5], current:[5.32,13,.70,5.5], followingSelic:11, source:'https://www.bcb.gov.br/content/focus/focus/R20261211.pdf'};
+const apple = {period:'2026-09-26', filed:'2026-11-03', cfo:145097, capex:9041, previousCfo:111482, previousCapex:12715, shares:14532.182, source:'https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm'};
+const sections = {macro:'Macroeconomia', fundamental:'Análise fundamentalista', quant:'Análise técnica quantitativa', portfolio:'Gestão de carteira', options:'Derivativos', process:'Processos'};
+const fred='https://fred.stlouisfed.org/series/DEXBZUS';
+const bcb='https://dadosabertos.bcb.gov.br/dataset/1-taxa-de-cambio---livre---dolar-americano-venda---diario';
+let series={rows:marketData, label:'Fed H.10 / FRED · DEXBZUS', source:fred};
+let status='';
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const pct=v=>fmt(v)+'%';
+const date=v=>v.split('-').reverse().join('/');
+const brl=(v,d=2)=>'R$ '+fmt(v,d);
+const usd=v=>'US$ '+fmt(v);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function route(hash){
+ const [candidate,query]=hash.replace(/^#/,'').split('?');
+ const q=new URLSearchParams(query);
+ const read=(key,fallback,min,max,integer=false)=>{
+  const raw=q.get(key), n=Number(raw);
+  return raw?.trim()&&Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n))?n:fallback;
+ };
+ return {page:Object.hasOwn(sections,candidate)?candidate:'macro', fxShock:read('fxShock',-10,-100,100), weight:read('weight',30,0,100),
+  window:read('window',20,5,200,true), growth:read('growth',8,-30,35), discount:read('discount',10,4,40), terminal:read('terminal',3,0,8),
+  strike:read('strike',0,0,100), volatility:read('volatility',20,1,150), days:read('days',90,1,730,true), rate:read('rate',12,0,100)};
+}
+function url(page,s){
+ const {page:current,...context}=s;
+ return '#'+page+'?'+new URLSearchParams(context);
+}
+function valuation(base,shares,g,r,t) {
+ if(r<=t) return null;
+ let cash=base,pv=0;
+ for(let y=1;y<=5;y++){cash*=1+g;pv+=cash/(1+r)**y;}
+ const terminal=cash*(1+t)/(r-t)/(1+r)**5;
+ return {value:(pv+terminal)/shares, terminalShare:terminal/(pv+terminal)};
+}
+function quant(values,window){
+ const ma=sma(values,window);
+ const n=values.length;
+ let high=values[0],drawdown=0,curves=[];
+ for(const value of values){high=Math.max(high,value);drawdown=Math.min(drawdown,value/high-1);}
+ for(const horizon of [5,21,42,63]){
+  const valuesAfter=[];
+  for(let i=window;i+1+horizon<n;i++){
+   if(values[i-1]<=ma[i-1]&&values[i]>ma[i]) valuesAfter.push(values[i+1+horizon]/values[i+1]-1);
+  }
+  curves.push([horizon,valuesAfter.length,valuesAfter.length?valuesAfter.reduce((a,b)=>a+b,0)/valuesAfter.length:null]);
+ }
+ return {ma,last:values.at(-1),lastMA:ma.at(-1),drawdown,curves};
+}
+function cleanBcb(payload){
+ if(!Array.isArray(payload)) throw Error('Resposta inválida');
+ const seen=new Map();
+ for(const row of payload){
+  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(row?.data??'') || !String(row?.valor??'').trim()) continue;
+  const stamp=row.data.split('/').reverse().join('-'), price=Number(row.valor);
+  if(!Number.isFinite(price)||price<=0||!Number.isFinite(Date.parse(stamp))||new Date(stamp).toISOString().slice(0,10)!==stamp) continue;
+  seen.set(stamp,price);
+ }
+ const rows=[...seen].sort(([a],[b])=>a.localeCompare(b));
+ if(rows.length<50||rows.at(-1)[0]<marketData.at(-1)[0]) throw Error('Série incompleta ou anterior ao corte inicial');
+ return rows;
+}
+async function refresh(){
+ const button=$('refresh'); if(button)button.disabled=true;
+ status='Consultando o Banco Central…'; if($('sourceStatus'))$('sourceStatus').textContent=status;
+ try{
+  const response=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/260?formato=json',{signal:AbortSignal.timeout(9000)});
+  if(!response.ok) throw Error('Fonte indisponível');
+  series={rows:cleanBcb(await response.json()),label:'Banco Central · SGS 1 · PTAX venda',source:bcb};
+  status='Série atualizada nesta sessão. Técnica, Carteira e Derivativos usam o novo corte.';
+ }catch{status='Banco Central indisponível ou série incompleta. A base anterior continua carregada.';}
+ render();
+}
+function chart(prices,other,label){
+ const all=[...prices,...(other||[]).filter(Number.isFinite)];
+ const min=Math.min(...all),max=Math.max(...all),span=max-min||1;
+ const coord=(v,i)=>[42+i*650/Math.max(1,prices.length-1),147-(v-min)*119/span];
+ const poly=values=>values.map((v,i)=>v===null?'':coord(v,i).map(n=>n.toFixed(1)).join(',')).filter(Boolean).join(' ');
+ const ticks=[max,(min+max)/2,min].map((v,i)=>'<text x="1" y="'+(31+i*59.5)+'" font-size="11" fill="#4c6067">'+fmt(v,2)+'</text>');
+ return '<svg class="chart" viewBox="0 0 704 164" role="img" aria-label="'+label+'"><path d="M42 28H692 M42 88H692 M42 147H692" stroke="#ddd3c0"/>'+ticks.join('')+'<polyline fill="none" stroke="#173747" stroke-width="2.4" points="'+poly(prices)+'"/>'+(other?'<polyline fill="none" stroke="#a57739" stroke-width="2" points="'+poly(other)+'"/>':'')+'</svg>';
+}
+const metrics=(...xs)=>'<div class="grid">'+xs.map(([x,y])=>'<div class="metric"><small>'+x+'</small><b>'+y+'</b></div>').join('')+'</div>';
+const hero=(area,title,detail)=>'<section class="hero"><p class="eyebrow">'+area+'</p><h1>'+title+'</h1><p>'+detail+'</p></section>';
+const card=(title,html)=>'<section class="card"><h2>'+title+'</h2>'+html+'</section>';
+const source=(label,url,tail='')=>'<p class="note"><a href="'+url+'" target="_blank" rel="noopener">'+label+'</a> '+tail+'</p>';
+const field=(id,name,val,min,max,step=1)=>'<label>'+name+'<input type="number" required id="'+id+'" value="'+val+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
+const inputs=(...fields)=>'<div class="controls">'+fields.join('')+'</div>';
+function table(headers,rows){return '<div class="table"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>i===0?'<th scope="row">'+v+'</th>':'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+function next(s,...destinations){return '<div class="grid">'+destinations.map(([id,label,description])=>'<a class="next" href="'+url(id,s)+'">'+label+' →<span>'+description+'</span></a>').join('')+'</div>';}
+const journalKey='gm-research-toolkit-local-v01';
+function readJournal(){
+ try{const v=JSON.parse(localStorage.getItem(journalKey)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x.text==='string'&&typeof x.stamp==='string'&&typeof x.corte==='string'&&Number.isFinite(x.shock)&&Number.isFinite(x.spot)):[];}catch{return [];}
+}
+function render(){
+ const s=route(location.hash);
+ $('nav').innerHTML=Object.entries(sections).map(([id,name])=>'<a href="'+url(id,s)+'" '+(id===s.page?'aria-current="page"':'')+'>'+name+'</a>').join('');
+ const values=series.rows.map(r=>r[1]), spot=values.at(-1), corte=series.rows.at(-1)[0];
+ const fxSource=source(series.label,series.source,'· '+date(corte)+' · '+values.length+' observações.');
+ const context='USD/BRL · choque '+pct(s.fxShock)+' · '+date(corte);
+ const fcf=apple.cfo-apple.capex;
+ let view='';
+ if(s.page==='macro'){
+  const labels=['IPCA','Selic no fim do ano','PIB','Câmbio no fim do ano'];
+  const breakEven=((1+s.rate/100)/(1+focus.current[0]/100)-1)*100;
+  view=hero(sections.macro,'O PIB de 2027 recuou para 0,70%.','Focus de '+date(focus.date)+'. IPCA, Selic e câmbio ficaram estáveis na comparação semanal para 2027.')+
+   card('Focus · 2027',table(['Mediana','04/12','11/12','Variação'],labels.map((l,i)=>[l,...[focus.previous[i],focus.current[i]].map(x=>i===3?brl(x):pct(x)),Math.abs(focus.current[i]-focus.previous[i])<1e-8?'Estável':fmt(focus.current[i]-focus.previous[i])+' p.p.']))+
+   source('Banco Central · Relatório Focus',focus.source,'· Expectativas de mercado.'))+
+   card('Renda fixa · taxa de equilíbrio',metrics(['IPCA+ que empata no bruto','IPCA + '+pct(breakEven)],['Selic no fim de 2028',pct(focus.followingSelic)])+
+    inputs(field('rate','Prefixado hipotético (% a.a.)',s.rate,0,100,.1))+'<p class="note">Mesmo prazo, sem custos, impostos ou cupons. Inflação de '+pct(focus.current[0])+'.</p>')+
+   card('Dólar observado',metrics(['Última observação',brl(spot,4)])+fxSource+'<button id="refresh">Atualizar PTAX do BCB</button><p id="sourceStatus" class="note" role="status">'+esc(status)+'</p>')+
+   next(s,['quant','Estudar o dólar','Usa a série exibida acima.'],['portfolio','Testar exposição cambial','Usa o mesmo dólar de referência.']);
+ }
+ if(s.page==='fundamental'){
+  const result=valuation(fcf,apple.shares,s.growth/100,s.discount/100,s.terminal/100);
+  const rows=[s.growth-2,s.growth,s.growth+2].map(g=>[pct(g),...[s.discount-1,s.discount,s.discount+1].map(r=>valuation(fcf,apple.shares,g/100,r/100,s.terminal/100)?.value??NaN).map(usd)]);
+  view=hero(sections.fundamental,result?'Apple · '+usd(result.value)+' por ação no cenário':'Apple · revise o desconto do cenário',
+   'Fluxo de caixa descontado com base no exercício fiscal de 2026 e premissas ajustáveis. Cenário ilustrativo. Não equivale a preço-teto ou recomendação GM.')+
+   metrics(['Caixa operacional','US$ '+fmt(apple.cfo/1000,3)+' bi'],['Capex','US$ '+fmt(apple.capex/1000,3)+' bi'],['FCO menos capex','US$ '+fmt(fcf/1000,3)+' bi'],['Variação anual do FCO menos capex',pct((fcf/(apple.previousCfo-apple.previousCapex)-1)*100)])+
+   card('Sensibilidade do valuation',inputs(field('growth','Crescimento em 5 anos (%)',s.growth,-30,35,1),field('discount','Custo de capital próprio (%)',s.discount,4,40,1),field('terminal','Crescimento terminal (%)',s.terminal,0,8,.5))+
+    table(['Crescimento / desconto',...[s.discount-1,s.discount,s.discount+1].map(pct)],rows)+
+    '<p class="note">FCO menos capex é proxy do fluxo ao acionista, com dívida líquida emitida ou amortizada excluída da projeção. Projeção de cinco anos, perpetuidade de Gordon, sem ajuste separado de caixa ou dívida. Denominador: ações em circulação em 23/10/2026. '+(result?'Valor terminal: '+pct(result.terminalShare*100)+' do valor presente.':'O custo de capital deve superar o crescimento terminal.')+'</p>'+
+    source('Apple · Form 10-K fiscal de 2026',apple.source,'· Arquivado em '+date(apple.filed)+'.'))+
+   next(s,['process','Registrar a revisão','Leva as premissas do valuation.']);
+ }
+ if(s.page==='quant'){
+  const result=quant(values,s.window);
+  view=hero(sections.quant,result.lastMA?'Dólar '+(spot>=result.lastMA?'acima':'abaixo')+' da MM'+s.window+'.':'A janela selecionada excede a série.','Última observação '+brl(spot,4)+' em '+date(corte)+'.')+
+   metrics(['Média móvel',Number.isFinite(result.lastMA)?brl(result.lastMA,4):'Sem amostra'],['Distância à média',result.lastMA?pct((spot/result.lastMA-1)*100):'—'],['Pior queda desde o pico',pct(result.drawdown*100)])+
+   card('Preço e tendência',inputs(field('window','Janela da média',s.window,5,200))+chart(values,result.ma,'Dólar em azul e média móvel em dourado')+
+    '<p class="note">Azul: USD/BRL. Dourado: média móvel. Selecione a janela e confira o número de observações.</p>'+fxSource)+
+   card('Retorno após cruzar a média para cima',table(['Horizonte · observações','Sinais completos','Retorno médio'],result.curves.map(([h,n,r])=>[h,n,r===null?'Amostra indisponível':pct(r*100)]))+
+    '<p class="note">O cruzamento é conhecido após a observação do dia. A entrada ocorre na próxima observação, com cada saída após a janela indicada. Sem custos, sem efeito de execução e sem inferência com amostra curta.</p>')+
+   next(s,['portfolio','Medir impacto na carteira','Mantém a referência USD/BRL.'],['options','Estruturar um hedge','Mantém o dólar e o choque da carteira.']);
+ }
+ if(s.page==='portfolio'){
+  const impact=s.weight*s.fxShock/100;
+  view=hero(sections.portfolio,'O câmbio mudaria a carteira-modelo em '+pct(impact)+'.','Sensibilidade com os demais ativos constantes. A exposição em dólar representa '+pct(s.weight)+' da carteira-modelo.')+
+   metrics(['USD/BRL de referência',brl(spot,4)],['Câmbio no cenário',brl(spot*(1+s.fxShock/100),4)],['Impacto em patrimônio de R$ 100 mil',brl(100000*impact/100)])+
+   card('Exposição cambial',inputs(field('weight','Peso líquido em USD (%)',s.weight,0,100),field('fxShock','Choque no USD/BRL (%)',s.fxShock,-100,100))+
+    '<p class="note">Carteira-modelo, pesos hipotéticos e demais retornos mantidos em zero. O cálculo é o peso em dólar multiplicado pela variação cambial.</p>'+fxSource)+
+   next(s,['options','Ver proteção com put','Leva o mesmo dólar e choque de '+pct(s.fxShock)+'.'],['process','Registrar cenário','Leva peso e choque ao diário.']);
+ }
+ if(s.page==='options'){
+  const strike=s.strike||Math.round(spot*.95*100)/100;
+  const opt=bsm(spot,strike,.13,.04,s.volatility/100,s.days/365,'put');
+  const shocked=spot*(1+s.fxShock/100), premium=opt.price;
+  const rows=[-20,-10,0,10,20].map(ch=>{const px=spot*(1+ch/100);return [pct(ch),brl(px,4),brl(Math.max(strike-px,0)-premium,4)];});
+  view=hero(sections.options,'Put de USD/BRL · prêmio teórico de '+brl(premium,4)+' por US$.','No choque de '+pct(s.fxShock)+' vindo da carteira, a put teria resultado de '+brl(Math.max(strike-shocked,0)-premium,4)+' por US$ no vencimento.')+
+    metrics(['Dólar de referência',brl(spot,4)],['Ponto de equilíbrio',brl(strike-premium,4)],['Delta',fmt(opt.delta,4)],['Vega por ponto de vol.',fmt(opt.vega,4)])+
+    card('Estrutura e payoff',inputs(field('strike','Strike em R$ por US$',strike,.01,100,.01),field('volatility','Volatilidade anual (%)',s.volatility,1,150),field('days','Dias corridos',s.days,1,730))+
+     chart(Array.from({length:41},(_,i)=>Math.max(strike-spot*(.7+i*.015),0)-premium),null,'Payoff da put no vencimento')+
+     table(['Choque sobre o dólar','USD/BRL no vencimento','Resultado da put por US$'],rows)+
+     '<p class="note">Put europeia e modelo Garman–Kohlhagen. Taxas contínuas hipotéticas de 13% no BRL e 4% no USD. Volatilidade é premissa, sem bid/ask. A simulação calcula resultado unitário da opção, sem custos, multiplicador ou proteção executada.</p>'+fxSource)+
+    next(s,['portfolio','Voltar à carteira','Mantém exposição e choque.'],['process','Registrar a estrutura','Leva as premissas e o corte do dólar.']);
+ }
+ if(s.page==='process'){
+  const journal=readJournal();
+  view=hero(sections.process,'Diário de decisões','Registre hipótese, invalidação e próxima revisão com o contexto das ferramentas.')+
+   card('Contexto capturado','<p>'+context+'</p><p class="note">Peso USD '+pct(s.weight)+' · DCF crescimento '+pct(s.growth)+' · desconto '+pct(s.discount)+' · opção vol. '+pct(s.volatility)+' · prazo '+s.days+' dias</p>'+
+    '<form id="journal"><label for="entry">Tese, gatilho de invalidação e revisão</label><textarea id="entry" required maxlength="2000"></textarea><p><button>Salvar no diário</button></p></form><p class="note" id="journalStatus" role="status">Registros locais neste navegador.</p>')+
+   card('Registros',journal.length?journal.map(x=>'<article><p><strong>'+esc(x.stamp)+'</strong> · corte '+esc(x.corte)+' · cenário '+pct(x.shock)+'</p><p style="white-space:pre-wrap">'+esc(x.text)+'</p></article>').join('')+'<button id="export">Exportar JSON</button>':'<p>Nenhuma decisão registrada neste navegador.</p>')+
+   next(s,['macro','Revisar o cenário','Volta ao Focus e à série carregada.']);
+ }
+ $('view').innerHTML=view;
+ for(const key of ['rate','growth','discount','terminal','window','fxShock','weight','strike','volatility','days']){
+  if($(key))$(key).onchange=e=>{
+   const input=e.target;
+   if(!input.reportValidity())return;
+   const nextUrl=url(s.page,{...s,[key]:input.value});
+   if(location.hash!==nextUrl) location.hash=nextUrl;
+  };
+ }
+ if($('refresh'))$('refresh').onclick=refresh;
+ if($('journal'))$('journal').onsubmit=e=>{
+  e.preventDefault();
+  const entry=$('entry').value.trim();
+  if(!entry){$('journalStatus').textContent='Escreva uma decisão antes de salvar.';return;}
+  try{
+   const record={text:entry,stamp:new Date().toISOString(),corte,spot,shock:s.fxShock,context:s,focus:focus.date,fundamental:apple.period,source:series.label};
+   localStorage.setItem(journalKey,JSON.stringify([record,...readJournal()].slice(0,100)));
+   render();$('journalStatus').textContent='Decisão salva.';
+  }catch{$('journalStatus').textContent='Armazenamento local indisponível neste navegador.';}
+ };
+ if($('export'))$('export').onclick=()=>{
+  const u=URL.createObjectURL(new Blob([JSON.stringify(readJournal(),null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='gm-diario.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ };
+}
+addEventListener('hashchange',render);
+render();
+</script></body></html>

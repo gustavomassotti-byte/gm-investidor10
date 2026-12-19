@@ -1,33 +1,53 @@
 {
-  "checked_at_utc": "2026-11-20T23:49:53.297267+00:00",
+  "checked_at_utc": "2026-12-19T18:21:37.383665+00:00",
   "source": "Biblioteca GM aprovada -> Floot asset -> GitHub",
   "files": [
     {
-      "path": "documentos/analista-curioso/GM_O_Analista_Curioso_Vol_004_As_20_Perguntas_Que_Podem_Mudar_2027_2026-11-19_APROVADO.pdf",
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_Vol_000_Por_Que_Perguntar_FINAL.pdf",
       "status": "published",
-      "sha256": "e47ccb31e63f3a77f1dbac521e7f1e6ed97b44c4e57cd28d5d2492de55fd2e97"
+      "sha256": "1dbf2e98b89201683bf4e5c33cc34e909e0f104bddaa607097b595c7ffa2b67e"
     },
     {
-      "path": "documentos/analista-curioso/GM_O_Analista_Curioso_Vol_005_E_Se_o_Consenso_Estiver_Errado_2026-11-19_APROVADO.pdf",
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_003_Assimetria_2027_FINAL.pdf",
       "status": "published",
-      "sha256": "7c0d8a300133c361e8975d054945e06ccaa57a364c8c6c5c44b8a233d2024444"
+      "sha256": "99f1cc0cdd33449e347f9e36e73a21b8c9676367fa35cb8b8e9cf25921ea42cd"
     },
     {
-      "path": "documentos/analista-curioso/GM_O_Analista_Curioso_Vol_006_O_Mercado_Esta_Otimista_Demais_2026-11-20_APROVADO.pdf",
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Responde_001_Assimetria_2027_FINAL.pdf",
       "status": "published",
-      "sha256": "8caf4d46221e2d9655fed337f82e499e85a23341d63f0a8b06a379c312450f52"
+      "sha256": "645f85acaa462a96e1b279873c6cb03cdcfae7bde8efa1cfbffb89b20a71f9b3"
     },
     {
-      "path": "documentos/analista-curioso/GM_O_Analista_Curioso_Vol_007_O_Mercado_Esta_Pessimista_Demais_2026-11-20_APROVADO.pdf",
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_Vol_008_E_Se_Eu_Estiver_Errado_FINAL.pdf",
       "status": "published",
-      "sha256": "d0806136ccdc3159b0b01e160775c7e6cce703d487e4e90b6e52ab45b4b23e6a"
+      "sha256": "a28556818161ee791f10cd33f413b62684d817802003ac3faead9d9b8bb4a9a7"
     },
     {
-      "path": "documentos/editorial/GM_Research_Custo_Brasil_2026-11-19_DEFINITIVO.pdf",
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_Vol_011_FINAL.pdf",
       "status": "published",
-      "sha256": "5220b415ab7b078e31aa8b6b0cebbcf2658eeefb10e18d67c5f6a4d9c1916d43"
+      "sha256": "8d13281d6e27627d5ca2bb9aebfcdde89c667750db349452246acd95b4e2799f"
+    },
+    {
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_Vol_012_FINAL.pdf",
+      "status": "published",
+      "sha256": "f4cb3745eb045f7262a7cbd0ca5f60406dc2ee3a6794bb691141f0f0397069e5"
+    },
+    {
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_Vol_013_FINAL.pdf",
+      "status": "published",
+      "sha256": "941eed7c900f0ecf731384de6629ec8b747ec70e091ee4832a19e5262105ba8d"
+    },
+    {
+      "path": "documentos/analista-curioso/GM_Editorial_O_Analista_Curioso_Louis_Bachelier_Rev03_FINAL.pdf",
+      "status": "published",
+      "sha256": "c3f25a33c4d907da825b0e318f6b035fd1522055cc4ca09a9d55630e28bda273"
+    },
+    {
+      "path": "documentos/acoes/Oracle_151226_Revisado_FINAL.pdf",
+      "status": "published",
+      "sha256": "fd55ecdaf0b30b8ddda57e617df581f6fe6fea77e16b37cb4aa1352523666fb9"
     }
   ],
-  "checked": 5,
-  "published": 5
+  "checked": 9,
+  "published": 9
 }

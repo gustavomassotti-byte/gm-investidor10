@@ -37,7 +37,14 @@ def check_item(item):
         fail(f"Nome de PDF inválido: {filename!r}")
     url = item.get("url", "")
     blob_parts = item.get("git_blob_parts")
-    if blob_parts is not None:
+    b64_parts = item.get("b64_parts")
+    if b64_parts is not None:
+        if (not isinstance(b64_parts, list) or not 1 <= len(b64_parts) <= 20 or
+            any(not isinstance(part, str) or not re.fullmatch(r"publisher/chunks/[A-Za-z0-9._/-]+\.b64", part) or ".." in part for part in b64_parts)):
+            fail(f"Partes base64 inválidas para {filename}")
+        if url or blob_parts is not None:
+            fail(f"Escolha uma única origem para {filename}")
+    elif blob_parts is not None:
         if (not isinstance(blob_parts, list) or not 1 <= len(blob_parts) <= 20 or
             any(not isinstance(part, str) or not re.fullmatch(r"[a-f0-9]{40}", part) for part in blob_parts)):
             fail(f"Partes Git inválidas para {filename}")
@@ -105,6 +112,23 @@ def fetch_from_github_blobs(item, sha, size):
     return data
 
 
+def fetch_from_b64_parts(item, sha, size):
+    """Reconstruct exact approved bytes from base64 chunk files in this repo."""
+    chunks = []
+    for part in item["b64_parts"]:
+        path = ROOT / part
+        if not path.is_file():
+            fail(f"Parte base64 ausente: {part}")
+        chunks.append(path.read_text(encoding="utf-8").strip())
+    try:
+        data = base64.b64decode("".join(chunks), validate=True)
+    except Exception:
+        fail(f"Base64 inválido para {item['filename']}")
+    if len(data) != size or not data.startswith(b"%PDF-") or hashlib.sha256(data).hexdigest() != sha:
+        fail(f"PDF reconstruído não confere com a versão aprovada: {item['filename']}")
+    return data
+
+
 def main():
     manifest_path = ROOT / "publisher" / "pending.json"
     config = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -124,9 +148,12 @@ def main():
             continue
         if target.exists() and item.get("replace") is not True:
             fail(f"Destino existente diferente, substituição não autorizada: {target}")
-        data = (fetch_from_github_blobs(item, sha, item["size_bytes"])
-                if item.get("git_blob_parts") is not None
-                else fetch_checked(url, sha, item["size_bytes"]))
+        if item.get("b64_parts") is not None:
+            data = fetch_from_b64_parts(item, sha, item["size_bytes"])
+        elif item.get("git_blob_parts") is not None:
+            data = fetch_from_github_blobs(item, sha, item["size_bytes"])
+        else:
+            data = fetch_checked(url, sha, item["size_bytes"])
         staged.append((target, data, "to-publish", sha))
         print(f"VALIDADO: {category}/{filename} ({len(data)} bytes)")
     # Atomicity within the script: download and validate EVERY PDF before writing ANY PDF.
